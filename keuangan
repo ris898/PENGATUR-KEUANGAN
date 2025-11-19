@@ -1,0 +1,179 @@
+import os
+import sys
+from datetime import datetime
+
+# Warna CLI (ANSI Codes)
+class Color:
+    HEADER = "\033[95m"
+    BLUE = "\033[94m"
+    CYAN = "\033[96m"
+    GREEN = "\033[92m"
+    YELLOW = "\033[93m"
+    RED = "\033[91m"
+    END = "\033[0m"
+    BOLD = "\033[1m"
+
+# Data hanya disimpan di RAM
+pemasukan = []
+pengeluaran = []
+tak_terduga = []
+tabungan = []
+prioritas = []
+
+def clear():
+    os.system("cls" if os.name == "nt" else "clear")
+
+def garis():
+    print(Color.CYAN + "="*55 + Color.END)
+
+def header():
+    clear()
+    garis()
+    print(Color.BOLD + Color.YELLOW + "    💰 APLIKASI PENGELOLA KEUANGAN PRIBADI CLI 💰" + Color.END)
+    garis()
+
+def input_uang(pesan):
+    while True:
+        try:
+            nilai = float(input(pesan))
+            return nilai
+        except ValueError:
+            print(Color.RED + "❗ Masukkan angka yang valid!" + Color.END)
+
+def tambah_pemasukan():
+    header()
+    print(Color.GREEN + "🟢 Tambah Pemasukan" + Color.END)
+    jumlah = input_uang("Masukkan jumlah pemasukan: Rp ")
+    keterangan = input("Keterangan: ")
+
+    pemasukan.append((jumlah, keterangan, datetime.now()))
+    print(Color.GREEN + "✔ Pemasukan berhasil ditambahkan!" + Color.END)
+    input("\nTekan ENTER untuk kembali...")
+
+def tambah_pengeluaran():
+    header()
+    print(Color.RED + "🔴 Tambah Pengeluaran" + Color.END)
+    jumlah = input_uang("Masukkan jumlah pengeluaran: Rp ")
+    keterangan = input("Keterangan: ")
+
+    pengeluaran.append((jumlah, keterangan, datetime.now()))
+    print(Color.RED + "✔ Pengeluaran berhasil ditambahkan!" + Color.END)
+    input("\nTekan ENTER untuk kembali...")
+
+def tambah_tak_terduga():
+    header()
+    print(Color.YELLOW + "⚠️ Pengeluaran Tak Terduga" + Color.END)
+    jumlah = input_uang("Masukkan jumlah pengeluaran tak terduga: Rp ")
+    keterangan = input("Keterangan: ")
+
+    tak_terduga.append((jumlah, keterangan, datetime.now()))
+    print(Color.YELLOW + "✔ Pengeluaran tak terduga ditambahkan!" + Color.END)
+    input("\nTekan ENTER untuk kembali...")
+
+def tambah_tabungan():
+    header()
+    print(Color.BLUE + "💙 Tambah Tabungan" + Color.END)
+    jumlah = input_uang("Masukkan jumlah tabungan: Rp ")
+    tujuan = input("Tujuan tabungan: ")
+
+    tabungan.append((jumlah, tujuan, datetime.now()))
+    print(Color.BLUE + "✔ Tabungan berhasil ditambahkan!" + Color.END)
+    input("\nTekan ENTER untuk kembali...")
+
+def tambah_prioritas():
+    header()
+    print(Color.CYAN + "📌 Tambah Prioritas Pengeluaran" + Color.END)
+    item = input("Masukkan nama kebutuhan prioritas: ")
+
+    prioritas.append((item, datetime.now()))
+    print(Color.CYAN + "✔ Prioritas berhasil ditambahkan!" + Color.END)
+    input("\nTekan ENTER untuk kembali...")
+
+def ringkasan():
+    header()
+    print(Color.BOLD + "📊 RINGKASAN KEUANGAN" + Color.END)
+    garis()
+
+    total_masuk = sum(x[0] for x in pemasukan)
+    total_keluar = sum(x[0] for x in pengeluaran)
+    total_tak_terduga = sum(x[0] for x in tak_terduga)
+    total_tab = sum(x[0] for x in tabungan)
+    saldo = total_masuk - (total_keluar + total_tak_terduga + total_tab)
+
+    print(Color.GREEN + f"💰 Total Pemasukan        : Rp {total_masuk:.2f}")
+    print(Color.RED + f"💸 Total Pengeluaran       : Rp {total_keluar:.2f}")
+    print(Color.YELLOW + f"⚠️ Tak Terduga             : Rp {total_tak_terduga:.2f}")
+    print(Color.BLUE + f"🏦 Total Tabungan          : Rp {total_tab:.2f}")
+    print(Color.CYAN + f"📌 Jumlah Prioritas        : {len(prioritas)} item")
+    garis()
+    print(Color.BOLD + f"💼 Sisa Saldo              : Rp {saldo:.2f}" + Color.END)
+    garis()
+
+    input("\nTekan ENTER untuk kembali...")
+
+def grafik():
+    header()
+    print(Color.BOLD + "📈 GRAFIK PERBANDINGAN KEUANGAN (ASCII)" + Color.END)
+    garis()
+
+    total_masuk = sum(x[0] for x in pemasukan)
+    total_keluar = sum(x[0] for x in pengeluaran)
+    total_tak = sum(x[0] for x in tak_terduga)
+    total_tab = sum(x[0] for x in tabungan)
+
+    def batang(nilai, warna):
+        panjang = int(nilai / 10000)  # semakin besar dibagi agar grafik tidak terlalu panjang
+        return warna + ("█" * panjang) + Color.END + f" ({nilai:.0f})"
+
+    print("💰 Pemasukan       :", batang(total_masuk, Color.GREEN))
+    print("💸 Pengeluaran     :", batang(total_keluar, Color.RED))
+    print("⚠️  Tak Terduga     :", batang(total_tak, Color.YELLOW))
+    print("🏦 Tabungan        :", batang(total_tab, Color.BLUE))
+
+    garis()
+
+    # Kesimpulan cepat
+    if total_keluar + total_tak > total_masuk:
+        print(Color.RED + "🔻 Pengeluaran Anda lebih besar dari pemasukan!" + Color.END)
+    else:
+        print(Color.GREEN + "🔺 Pemasukan Anda lebih besar dari pengeluaran." + Color.END)
+
+    input("\nTekan ENTER untuk kembali...")
+
+def menu():
+    while True:
+        header()
+        print("Pilih menu:")
+        print(Color.GREEN + " 1. Tambah Pemasukan 🟢" + Color.END)
+        print(Color.RED + " 2. Tambah Pengeluaran 🔴" + Color.END)
+        print(Color.YELLOW + " 3. Pengeluaran Tak Terduga ⚠️" + Color.END)
+        print(Color.BLUE + " 4. Tambah Tabungan 💙" + Color.END)
+        print(Color.CYAN + " 5. Tambah Prioritas Pengeluaran 📌" + Color.END)
+        print(Color.BOLD + " 6. Lihat Ringkasan 📊" + Color.END)
+        print(Color.BOLD + " 7. Lihat Grafik 📈" + Color.END)
+        print(Color.RED + " 8. Keluar ❌" + Color.END)
+
+        pilihan = input("\nMasukkan pilihan (1-8): ")
+
+        if pilihan == "1":
+            tambah_pemasukan()
+        elif pilihan == "2":
+            tambah_pengeluaran()
+        elif pilihan == "3":
+            tambah_tak_terduga()
+        elif pilihan == "4":
+            tambah_tabungan()
+        elif pilihan == "5":
+            tambah_prioritas()
+        elif pilihan == "6":
+            ringkasan()
+        elif pilihan == "7":
+            grafik()
+        elif pilihan == "8":
+            clear()
+            print(Color.YELLOW + "Terima kasih telah menggunakan aplikasi ini! 👋" + Color.END)
+            sys.exit()
+        else:
+            print(Color.RED + "❗ Pilihan tidak valid!" + Color.END)
+
+menu()
